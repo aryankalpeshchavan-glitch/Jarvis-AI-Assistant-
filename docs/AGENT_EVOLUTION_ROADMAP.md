@@ -69,7 +69,7 @@ The current project already has a FastAPI application, a Gemini tool-calling lay
 
 ### Phase 2 — Explicit personal memory
 
-- Provide explicit `remember`, `list memories`, and `forget` actions.
+- Provide explicit remember, list memories, and forget actions.
 - Do not silently convert every conversation into a saved fact.
 - Let the user inspect, edit, export, and delete individual memories.
 - Store a creation timestamp and optional source/context for each item.
@@ -130,6 +130,19 @@ Risk classification must be enforced by the execution layer, not merely describe
 
 ## Suggested first implementation slice
 
-Implement the typed task/step models, a versioned local JSON store with atomic writes, and a read-only `list_tasks` tool. Add tests for corrupted state and atomic persistence. Only after this base is stable should Jarvis add memory or multi-step tool execution.
+Implement the typed task/step models, a versioned local JSON store with atomic writes, and a read-only list_tasks tool. Add tests for corrupted state and atomic persistence. Only after this base is stable should Jarvis add memory or multi-step tool execution.
 
 This sequence builds toward a capable personal agent without turning the current desktop assistant into an unrestricted automation runner.
+
+## First implementation checklist (ordered)
+
+The current tool registry and existing QA scripts are the integration points; keep the desktop companion working while this foundation is added.
+
+1. **Define state before behavior.** Add typed, serializable models for Goal, TaskStep, StepStatus, and TaskPlan. Give each plan and step a stable ID, schema version, creation/update timestamps, and explicit terminal states (completed, failed, cancelled).
+2. **Persist safely.** Implement a local store that writes to a temporary file in the same directory, flushes it, and atomically replaces the previous state. Handle missing, malformed, and newer-version files without silently overwriting user data.
+3. **Expose read-only inspection first.** Register list_tasks and get_task as read-only tools. They must not create, edit, or execute tasks as a side effect.
+4. **Add policy tests before execution.** Test schema migration, corrupted-file recovery, duplicate IDs, interrupted writes, and that read-only tools leave the store unchanged. Use temporary directories so tests never touch a real user profile.
+5. **Add write actions behind explicit user intent.** Only after persistence and tests are stable, add create/update/cancel operations. Keep model-proposed plans in a proposed state until the user explicitly accepts them.
+6. **Defer autonomous execution.** Do not add a general shell runner or background multi-step executor in this slice. Add one narrowly scoped connector at a time, with declared permissions, an approval boundary, timeout, result verification, and audit entry.
+
+**Review gate:** before moving to multi-step execution, demonstrate that a plan survives restart, malformed state does not destroy the last valid file, duplicate operations are idempotent, and every proposed plan remains inert until accepted.
