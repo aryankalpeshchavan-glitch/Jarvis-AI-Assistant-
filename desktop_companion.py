@@ -6,6 +6,7 @@ import math
 from PyQt5.QtWidgets import QApplication, QWidget, QSystemTrayIcon, QMenu, QAction, QDesktopWidget
 from PyQt5.QtCore import Qt, QTimer, QPoint, QPointF, pyqtSignal, QObject
 from PyQt5.QtGui import QPainter, QColor, QPen, QIcon, QPixmap, QRadialGradient, QTransform
+from listening_wave import wave_heights
 
 BACKEND_URL = "http://127.0.0.1:8000"
 CONFIG_FILE = "companion_config.json"
@@ -334,6 +335,67 @@ class HelmetWidget(BaseEntityWidget):
 # COMPANION APP CONTROLLER
 # ---------------------------------------------------------
 
+class ListeningWaveWidget(QWidget):
+    """Non-interactive top-edge status pill shown only while Jarvis is listening."""
+
+    def __init__(self):
+        super().__init__()
+        self.setFixedSize(300, 48)
+        self.setWindowFlags(
+            Qt.FramelessWindowHint
+            | Qt.WindowStaysOnTopHint
+            | Qt.WindowDoesNotAcceptFocus
+            | Qt.Tool
+            | Qt.NoDropShadowWindowHint
+        )
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setFocusPolicy(Qt.NoFocus)
+        self._phase = 0.0
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self._animate)
+        self._timer.start(40)
+        self.hide()
+
+    def update_state(self, state):
+        """Follow the backend's authoritative microphone state."""
+        if state == CompanionState.LISTENING:
+            screen = QApplication.primaryScreen()
+            if screen is not None:
+                area = screen.availableGeometry()
+                self.move(area.x() + (area.width() - self.width()) // 2, area.y() + 10)
+            self.show()
+            self.raise_()
+        else:
+            self.hide()
+
+    def _animate(self):
+        if self.isVisible():
+            self._phase += 0.22
+            self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QColor(5, 17, 29, 225))
+        painter.drawRoundedRect(self.rect(), 18, 18)
+
+        # Each bar's height is derived from the same deterministic wave helper
+        # used by unit tests, so the animation stays bounded and predictable.
+        heights = wave_heights(self._phase,  nine=9)
+        center_y = self.height() // 2
+        start_x = 104
+        painter.setPen(QPen(QColor(76, 224, 255, 235), 3, Qt.SolidLine, Qt.RoundCap))
+        for index, height in enumerate(heights):
+            x = start_x + index * 12
+            painter.drawLine(x, int(center_y - height / 2), x, int(center_y + height / 2))
+
+        painter.setPen(QColor(205, 241, 250, 230))
+        painter.drawText(16, 29, "JARVIS  LISTENING")
+        painter.end()
+
+
 class DesktopCompanionApp:
     def __init__(self):
         self.app = QApplication(sys.argv)
@@ -343,7 +405,8 @@ class DesktopCompanionApp:
         self.entities = [
             ArcReactorWidget(),
             ReconDroneWidget(),
-            HelmetWidget()
+            HelmetWidget(),
+            ListeningWaveWidget()
         ]
         
         for entity in self.entities:
