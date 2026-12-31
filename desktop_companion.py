@@ -412,7 +412,11 @@ class DesktopCompanionApp:
         
         for entity in self.entities:
             self.poller.state_changed.connect(entity.update_state)
-            if entity.name != "Helmet":
+            if entity.name == "ListeningWave":
+                # Seed from the poller's current state so the status pill stays
+                # hidden during startup unless the backend reports active listening.
+                entity.update_state(self.poller._current_state)
+            elif entity.name != "Helmet":
                 entity.show()
             
         self._setup_tray()
