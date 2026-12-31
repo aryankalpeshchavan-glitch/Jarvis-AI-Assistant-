@@ -340,6 +340,7 @@ class ListeningWaveWidget(QWidget):
 
     def __init__(self):
         super().__init__()
+        self.name = "ListeningWave"
         self.setFixedSize(300, 48)
         self.setWindowFlags(
             Qt.FramelessWindowHint
