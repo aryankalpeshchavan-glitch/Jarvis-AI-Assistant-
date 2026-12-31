@@ -202,6 +202,21 @@ the default.
 | `GET`  | `/autostart` | Whether auto-start-on-boot is enabled, and whether the user has been asked yet |
 | `POST` | `/autostart` | `{"enable": true/false}` — registers/removes the Windows Startup entry |
 
+
+## Agent architecture direction
+
+Jarvis is evolving incrementally toward a user-controlled personal agent. The
+design separates model proposals from deterministic permission checks, keeps
+memory opt-in, requires approval for consequential actions, and records a
+sanitized activity trail. See
+[the Muse-inspired architecture and staged delivery plan](docs/MUSE_INSPIRED_AGENT_ARCHITECTURE.md).
+This is a target design, not a claim that Jarvis already has a secure isolated
+agent runtime.
+
+The desktop companion also includes a top-edge listening wave indicator. It
+appears only when the backend reports the microphone state as `LISTENING`;
+the existing microphone controls remain authoritative.
+
 ## Testing
 
 Two test suites are included, covering 58 cases:
