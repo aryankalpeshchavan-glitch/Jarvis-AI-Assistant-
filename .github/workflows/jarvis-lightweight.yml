@@ -1,0 +1,30 @@
+name: Jarvis lightweight regression checks
+
+on:
+  push:
+    paths:
+      - "desktop_companion.py"
+      - "listening_wave.py"
+      - "test_listening_wave.py"
+      - ".github/workflows/jarvis-lightweight.yml"
+  pull_request:
+    paths:
+      - "desktop_companion.py"
+      - "listening_wave.py"
+      - "test_listening_wave.py"
+      - ".github/workflows/jarvis-lightweight.yml"
+
+jobs:
+  wave-indicator:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test runner
+        run: python -m pip install pytest
+      - name: Check Python syntax
+        run: python -m py_compile desktop_companion.py listening_wave.py
+      - name: Test listening wave geometry
+        run: python -m pytest -q test_listening_wave.py
