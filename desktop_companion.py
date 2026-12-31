@@ -383,7 +383,7 @@ class ListeningWaveWidget(QWidget):
 
         # Each bar's height is derived from the same deterministic wave helper
         # used by unit tests, so the animation stays bounded and predictable.
-        heights = wave_heights(self._phase,  nine=9)
+        heights = wave_heights(self._phase, bar_count=9)
         center_y = self.height() // 2
         start_x = 104
         painter.setPen(QPen(QColor(76, 224, 255, 235), 3, Qt.SolidLine, Qt.RoundCap))
