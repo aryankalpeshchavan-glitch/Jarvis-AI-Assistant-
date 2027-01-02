@@ -13,7 +13,7 @@ on:
     paths:
       - "desktop_companion.py"
       - "listening_wave.py"
-      - "test_listening_wave.py"
+      - "test_listening_wave.py"\n      - "agent_models.py"\n      - "test_agent_models.py"
       - ".github/workflows/jarvis-lightweight.yml"
 
 jobs:
