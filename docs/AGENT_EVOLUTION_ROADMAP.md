@@ -8,6 +8,17 @@ J.A.R.V.I.S should grow from a local desktop command assistant into a personal a
 
 This is an architectural direction, not a claim that the current application already has these capabilities. Preserve the existing local-first desktop experience while adding agent capabilities behind explicit, testable interfaces.
 
+## Implementation status (2 January 2027)
+
+The first Phase 1 slice now exists in `agent_models.py`: immutable, versioned
+`TaskPlan` and `TaskStep` data models with explicit step states, stable IDs,
+JSON-compatible serialization, and validation for blank goals, duplicate step
+IDs, unknown states, and unsupported schema versions. The dependency-free
+regression suite is `test_agent_models.py` and runs in the lightweight
+Windows CI workflow. This is model groundwork only: there is not yet a task
+store, scheduler, approval service, or execution capability.
+
+
 The product ideas are informed by the public description of Meta Muse: goal-to-plan workflows, persistent work, user-controlled memory and connectors, approval before important actions, and an inspectable activity trail. See [Meta's announcement of Muse in India](https://about.fb.com/news/2026/12/muse-is-now-available-in-india-the-worlds-first-personal-ai-agent-built-for-everyone/).
 
 ## Principles
