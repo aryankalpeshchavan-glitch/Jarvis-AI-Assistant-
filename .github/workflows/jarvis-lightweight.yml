@@ -6,6 +6,8 @@ on:
       - "desktop_companion.py"
       - "listening_wave.py"
       - "test_listening_wave.py"
+      - "agent_models.py"
+      - "test_agent_models.py"
       - ".github/workflows/jarvis-lightweight.yml"
   pull_request:
     paths:
@@ -28,3 +30,15 @@ jobs:
         run: python -m py_compile desktop_companion.py listening_wave.py
       - name: Test listening wave geometry
         run: python -m pytest -q test_listening_wave.py
+
+  agent-models:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check agent model syntax
+        run: python -m py_compile agent_models.py test_agent_models.py
+      - name: Test task-plan model validation and serialization
+        run: python -m unittest -v test_agent_models.py
